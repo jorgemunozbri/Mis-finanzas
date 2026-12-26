@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#070b08">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Mis Finanzas</title>
+  <!-- Favicon SVG pixel-art moneda retro -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='3' fill='%23070b08'/%3E%3Crect x='5' y='2' width='6' height='1' fill='%2334d399'/%3E%3Crect x='3' y='3' width='2' height='1' fill='%2334d399'/%3E%3Crect x='11' y='3' width='2' height='1' fill='%2334d399'/%3E%3Crect x='2' y='4' width='1' height='8' fill='%2334d399'/%3E%3Crect x='13' y='4' width='1' height='8' fill='%2334d399'/%3E%3Crect x='3' y='12' width='2' height='1' fill='%23059669'/%3E%3Crect x='11' y='12' width='2' height='1' fill='%23059669'/%3E%3Crect x='5' y='13' width='6' height='1' fill='%23059669'/%3E%3Crect x='3' y='4' width='10' height='8' fill='%2310b981'/%3E%3Crect x='5' y='3' width='6' height='10' fill='%2310b981'/%3E%3Crect x='7' y='5' width='2' height='6' fill='%23fbbf24'/%3E%3Crect x='6' y='6' width='4' height='1' fill='%23fbbf24'/%3E%3Crect x='6' y='9' width='4' height='1' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            bgBase: '#070b08',
+            cardBg: '#0d1510',
+            matrix: '#10b981',
+            matrixLight: '#34d399',
+            matrixDark: '#059669',
+            goldRetro: '#fbbf24',
+            danger: '#f87171'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b08;
+      color: #ecfdf5;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    ::-webkit-scrollbar { width: 0; height: 0; }
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: #070b08;
+    }
+    .matrix-card {
+      background-color: rgba(13, 21, 16, 0.92);
+      border: 1px solid rgba(16, 185, 129, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .matrix-input {
+      background-color: #070b08;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #ecfdf5;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .matrix-input:focus {
+      outline: none;
+      border-color: #34d399;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+    .tap-scale:active {
+      transform: scale(0.97);
+      transition: transform 0.1s ease;
+    }
+    /* Desenfoque seguro exclusivamente para cifras y gráficos */
+    .privacy-blur {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30">
+
+  <div class="app-container pb-24">
+    <!-- Cabecera fija -->
+    <header class="sticky top-0 z-30 bg-[#070b08]/95 backdrop-blur-md border-b border-emerald-500/20 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Icono retro de moneda pixel-art SVG inline -->
+        <div class="w-10 h-10 rounded-xl bg-[#0d1510] border border-emerald-500/30 flex items-center justify-center shadow-sm">
+          <svg class="w-7 h-7" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+            <rect x="5" y="1" width="6" height="1" fill="#34d399"/>
+            <rect x="3" y="2" width="2" height="1" fill="#34d399"/>
+            <rect x="11" y="2" width="2" height="1" fill="#34d399"/>
+            <rect x="2" y="3" width="1" height="10" fill="#10b981"/>
+            <rect x="13" y="3" width="1" height="10" fill="#059669"/>
+            <rect x="3" y="13" width="2" height="1" fill="#059669"/>
+            <rect x="11" y="13" width="2" height="1" fill="#059669"/>
+            <rect x="5" y="14" width="6" height="1" fill="#059669"/>
+            <rect x="3" y="3" width="10" height="10" fill="#10b981"/>
+            <rect x="5" y="2" width="6" height="12" fill="#10b981"/>
+            <rect x="4" y="4" width="8" height="8" fill="#065f46"/>
+            <rect x="7" y="5" width="2" height="6" fill="#fbbf24"/>
+            <rect x="6" y="6" width="4" height="1" fill="#fbbf24"/>
+            <rect x="6" y="9" width="4" height="1" fill="#fbbf24"/>
+            <rect x="5" y="3" width="2" height="1" fill="#6ee7b7"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-emerald-50 leading-none">Mis Finanzas</h1>
+          <p class="text-[11px] text-emerald-400/75 mt-1 font-medium">Control personal · Local</p>
+        </div>
+      </div>
+
+      <!-- Botón de privacidad (desenfoque CSS) -->
+      <button onclick="togglePrivacyMode()" id="btn-privacy" aria-label="Ocultar o mostrar cantidades"
+        class="h-9 px-3 rounded-xl bg-[#0d1510] hover:bg-emerald-950/60 border border-emerald-500/25 flex items-center gap-2 text-xs font-medium text-emerald-100 transition tap-scale">
+        <span id="privacy-icon-container"></span>
+        <span id="privacy-label">Ocultar</span>
+      </button>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- ============================================== -->
+      <!-- PESTAÑA 1: RESUMEN (Cuenta principal y ahorro) -->
+      <!-- ============================================== -->
+      <section id="tab-resumen" class="space-y-4 animate-fade-in">
+        <!-- Hero Ahorro Neto y Cuenta Principal -->
+        <div class="matrix-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-emerald-400/80 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-matrixLight"></span> Cuenta Principal
+              </p>
+              <h2 class="text-3xl font-extrabold text-white mt-1 tracking-tight sensitive-val" id="resumen-cuenta-principal">0,00 €</h2>
+            </div>
+            <button onclick="openEditMainAccountModal()" aria-label="Editar saldo cuenta principal"
+              class="p-2 rounded-xl bg-[#070b08] hover:bg-emerald-950/60 border border-emerald-500/25 text-matrixLight transition tap-scale">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                <path d="m15 5 4 4"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-emerald-500/15 grid grid-cols-2 gap-2.5">
+            <div class="bg-[#070b08]/90 rounded-xl p-3 border border-emerald-500/15">
+              <p class="text-[10px] text-emerald-400/70 uppercase font-semibold">Ahorro neto (últ. mes)</p>
+              <p class="text-base font-bold text-matrixLight mt-0.5 sensitive-val" id="resumen-ultimo-ahorro">0,00 €</p>
+              <p class="text-[10px] text-slate-400 mt-0.5 sensitive-val" id="resumen-tasa-ahorro">Tasa: 0%</p>
+            </div>
+            <div class="bg-[#070b08]/90 rounded-xl p-3 border border-emerald-500/15">
+              <p class="text-[10px] text-emerald-400/70 uppercase font-semibold">MyInvestor</p>
+              <p class="text-base font-bold text-goldRetro mt-0.5 sensitive-val" id="resumen-myinvestor-total">0,00 €</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Liquidez: <span class="sensitive-val" id="resumen-liquidez-tag">4,74 €</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario limpio para registrar el mes -->
+        <div class="matrix-card rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-emerald-50 mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-matrixLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Registrar mes (grandes números)
+          </h3>
+          <form onsubmit="saveMonthlyEntry(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-emerald-300/75 mb-1">Mes (ej. Ene 27)</label>
+                <input type="text" id="entry-month" required placeholder="Ene 27" class="matrix-input w-full rounded-xl px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-[11px] text-emerald-300/75 mb-1">Salario (€)</label>
+                <input type="number" step="0.01" id="entry-salary" required inputmode="decimal" placeholder="1950" class="matrix-input w-full rounded-xl px-3 py-2 text-sm font-semibold">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-emerald-300/75 mb-1">Extra puntual (€)</label>
+                <input type="number" step="0.01" id="entry-extra" value="0" inputmode="decimal" class="matrix-input w-full rounded-xl px-3 py-2 text-sm font-semibold">
+              </div>
+              <div>
+                <label class="block text-[11px] text-emerald-300/75 mb-1">Gasto tarjeta (€)</label>
+                <input type="number" step="0.01" id="entry-card" required inputmode="decimal" placeholder="650" class="matrix-input w-full rounded-xl px-3 py-2 text-sm font-semibold text-red-400">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-emerald-300/75 mb-1">MyInvestor (€)</label>
+                <input type="number" step="0.01" id="entry-invest" value="400" inputmode="decimal" class="matrix-input w-full rounded-xl px-3 py-2 text-sm font-semibold text-goldRetro">
+              </div>
+              <div>
+                <label class="block text-[11px] text-emerald-300/75 mb-1">Cuota préstamo (€)</label>
+                <input type="number" step="0.01" id="entry-loan" value="420" inputmode="decimal" class="matrix-input w-full rounded-xl px-3 py-2 text-sm font-semibold">
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-matrixDark hover:bg-matrix text-emerald-50 font-bold text-sm transition tap-scale shadow-lg shadow-emerald-950/50">
+              Guardar mes en historial
+            </button>
+          </form>
+        </div>
+
+        <!-- Gráfico Ahorro vs Tarjeta vs Inversión -->
+        <div class="matrix-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-50">Comparativa mensual</h3>
+              <p class="text-[11px] text-emerald-400/70">Ahorro vs. Tarjeta vs. Inversión</p>
+            </div>
+          </div>
+          <div class="relative h-52 w-full sensitive-chart">
+            <canvas id="monthlyFlowChart"></canvas>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-3 justify-center text-[11px] text-slate-300">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-matrixLight"></span>Ahorro</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-danger"></span>Tarjeta</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-goldRetro"></span>Inversión</span>
+          </div>
+        </div>
+
+        <!-- Historial mensual -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-bold text-emerald-50">Historial mensual</h3>
+            <span class="text-[11px] text-emerald-400/70" id="monthly-count-badge">0 meses</span>
+          </div>
+          <div id="monthly-history-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- PESTAÑA 2: MYINVESTOR (Fondos y Ganancias Día 5)-->
+      <!-- ============================================== -->
+      <section id="tab-myinvestor" class="hidden space-y-4 animate-fade-in">
+        <!-- Total Cartera Card -->
+        <div class="matrix-card rounded-2xl p-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-emerald-400/80 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-goldRetro"></span> Cartera MyInvestor
+              </p>
+              <h2 class="text-3xl font-extrabold text-white mt-1 tracking-tight sensitive-val" id="mi-total-value">6.949,00 €</h2>
+            </div>
+            <button onclick="openEditMyInvestorCashModal()" class="px-3 py-2 rounded-xl bg-[#070b08] hover:bg-emerald-950/60 border border-emerald-500/25 text-right transition tap-scale">
+              <p class="text-[9px] text-emerald-400/75 uppercase font-semibold">Efectivo suelto</p>
+              <p class="text-xs font-bold text-goldRetro mt-0.5 sensitive-val" id="mi-cash-balance">4,74 €</p>
+            </button>
+          </div>
+          <div class="mt-3 pt-3 border-t border-emerald-500/15 flex items-center justify-between text-xs">
+            <span class="text-slate-300">Aportación: <strong class="text-white sensitive-val" id="mi-monthly-contrib">400,00 €</strong>/mes</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-matrixLight font-semibold text-[10px]" id="mi-tae-badge">
+              1,50% TAE activo
+            </span>
+          </div>
+        </div>
+
+        <!-- Los 3 fondos exactos -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-bold text-emerald-50">Tus 3 fondos</h3>
+            <span class="text-[11px] text-emerald-400/70">Pulsa para actualizar</span>
+          </div>
+          <div id="funds-list-container" class="space-y-2"></div>
+        </div>
+
+        <!-- NUEVO: Bloque dedicado Registro de ganancias (Día 5) -->
+        <div class="matrix-card rounded-2xl p-4 space-y-3 border-emerald-400/30">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-50 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-matrixLight"></span>
+                Registro de ganancias (Día 5)
+              </h3>
+              <p class="text-[11px] text-emerald-400/70">Ganancia o pérdida (€) de cada fondo</p>
+            </div>
+          </div>
+
+          <form onsubmit="saveGainsEntry(event)" class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] text-emerald-300/75 mb-1">Fecha de registro (por defecto día 5)</label>
+              <input type="date" id="gain-date" required class="matrix-input w-full rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] text-emerald-300/75 mb-1 truncate">US 500 (€)</label>
+                <input type="number" step="0.01" id="gain-us" oninput="updateLiveGainsTotal()" value="0" inputmode="decimal" class="matrix-input w-full rounded-xl px-2.5 py-2 text-xs font-semibold text-center">
+              </div>
+              <div>
+                <label class="block text-[10px] text-emerald-300/75 mb-1 truncate">Europe (€)</label>
+                <input type="number" step="0.01" id="gain-eu" oninput="updateLiveGainsTotal()" value="0" inputmode="decimal" class="matrix-input w-full rounded-xl px-2.5 py-2 text-xs font-semibold text-center">
+              </div>
+              <div>
+                <label class="block text-[10px] text-emerald-300/75 mb-1 truncate">Emerging (€)</label>
+                <input type="number" step="0.01" id="gain-em" oninput="updateLiveGainsTotal()" value="0" inputmode="decimal" class="matrix-input w-full rounded-xl px-2.5 py-2 text-xs font-semibold text-center">
+              </div>
+            </div>
+            <div class="bg-[#070b08] border border-emerald-500/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
+              <span class="text-xs text-slate-300 font-medium">Total ganancia del mes:</span>
+              <span class="text-sm font-extrabold text-matrixLight sensitive-val" id="gain-live-total">0,00 €</span>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-matrixDark hover:bg-matrix text-emerald-50 font-bold text-xs transition tap-scale">
+              Guardar ganancias del día 5
+            </button>
+          </form>
+
+          <!-- Gráfico evolución de ganancias mensuales -->
+          <div class="pt-2">
+            <p class="text-[11px] font-semibold text-emerald-300/80 mb-2">Evolución de ganancias mensuales</p>
+            <div class="relative h-44 w-full sensitive-chart">
+              <canvas id="gainsEvolutionChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Historial de ganancias -->
+          <div class="space-y-2 pt-1">
+            <div id="gains-history-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- PESTAÑA 3: PRÉSTAMO (Casa 40.000 €)            -->
+      <!-- ============================================== -->
+      <section id="tab-prestamo" class="hidden space-y-4 animate-fade-in">
+        <div class="matrix-card rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-emerald-400/80 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-matrixLight"></span> Préstamo Casa
+              </p>
+              <h2 class="text-2xl font-extrabold text-white mt-1 sensitive-val" id="loan-total-label">40.000,00 €</h2>
+            </div>
+            <button onclick="openEditLoanPaidModal()" class="text-[11px] font-semibold text-matrixLight hover:text-emerald-200 underline">
+              Ajustar pagado
+            </button>
+          </div>
+
+          <!-- Barra de progreso -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-matrixLight sensitive-val" id="loan-percent-label">0,0% amortizado</span>
+              <span class="text-slate-400 text-[11px]">Meta: 100%</span>
+            </div>
+            <div class="w-full h-3 bg-[#070b08] rounded-full overflow-hidden border border-emerald-500/20 p-0.5">
+              <div id="loan-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-300 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-[#070b08]/90 rounded-xl p-3 border border-emerald-500/15">
+              <p class="text-[10px] text-emerald-400/70 uppercase font-semibold">Pagado</p>
+              <p class="text-base font-bold text-matrixLight mt-0.5 sensitive-val" id="loan-paid-label">0,00 €</p>
+            </div>
+            <div class="bg-[#070b08]/90 rounded-xl p-3 border border-emerald-500/15">
+              <p class="text-[10px] text-emerald-400/70 uppercase font-semibold">Pendiente</p>
+              <p class="text-base font-bold text-danger mt-0.5 sensitive-val" id="loan-remaining-label">40.000,00 €</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón rápido registrar cuota mensual -->
+        <button onclick="openLoanPaymentModal()" class="w-full py-3.5 rounded-xl bg-matrixDark hover:bg-matrix text-emerald-50 font-bold text-sm transition tap-scale flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Registrar cuota mensual
+        </button>
+
+        <!-- Gráfico Doughnut Pagado vs Pendiente -->
+        <div class="matrix-card rounded-2xl p-4 flex items-center gap-4">
+          <div class="relative w-28 h-28 shrink-0 sensitive-chart">
+            <canvas id="loanRingChart"></canvas>
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span class="text-xs font-extrabold text-emerald-50 sensitive-val" id="loan-ring-percent">0%</span>
+            </div>
+          </div>
+          <div class="space-y-1 text-xs flex-1">
+            <p class="font-bold text-emerald-50 text-sm">Pagado vs. Pendiente</p>
+            <p class="text-slate-400 leading-relaxed">Cada cuota que registras se suma a lo pagado y descuenta automáticamente del saldo pendiente.</p>
+          </div>
+        </div>
+
+        <!-- Historial de cuotas -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-bold text-emerald-50">Historial de cuotas</h3>
+            <span class="text-[11px] text-emerald-400/70" id="loan-payments-count">0 pagos</span>
+          </div>
+          <div id="loan-history-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- PESTAÑA 4: AJUSTES                             -->
+      <!-- ============================================== -->
+      <section id="tab-ajustes" class="hidden space-y-4 animate-fade-in">
+        <div class="matrix-card rounded-2xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold text-emerald-50 mb-1">Copias de seguridad y datos</h2>
+          <p class="text-xs text-slate-400 pb-1">Tus datos se guardan en el almacenamiento local de tu navegador/móvil.</p>
+
+          <button onclick="exportDataJSON()" class="w-full p-3.5 rounded-xl bg-[#070b08] hover:bg-emerald-950/50 border border-emerald-500/20 flex items-center justify-between text-sm text-emerald-50 transition tap-scale">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-matrixLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exportar copia JSON
+            </span>
+            <span class="text-[11px] text-emerald-400/70">Backup</span>
+          </button>
+
+          <label class="w-full p-3.5 rounded-xl bg-[#070b08] hover:bg-emerald-950/50 border border-emerald-500/20 flex items-center justify-between text-sm text-emerald-50 transition tap-scale cursor-pointer">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-goldRetro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importar copia JSON
+            </span>
+            <span class="text-[11px] text-emerald-400/70">Restaurar</span>
+            <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+          </label>
+
+          <button onclick="exportHistoryCSV()" class="w-full p-3.5 rounded-xl bg-[#070b08] hover:bg-emerald-950/50 border border-emerald-500/20 flex items-center justify-between text-sm text-emerald-50 transition tap-scale">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-matrix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Exportar historial CSV
+            </span>
+            <span class="text-[11px] text-emerald-400/70">Excel</span>
+          </button>
+
+          <button onclick="resetDemoData()" class="w-full p-3.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 flex items-center justify-between text-sm text-danger transition tap-scale mt-2">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Restablecer datos por defecto
+            </span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Barra de navegación inferior fija -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
+      <div class="w-full max-w-[480px] bg-[#070b08]/95 backdrop-blur-md border-t border-emerald-500/20 px-2 py-2 flex items-center justify-around pointer-events-auto">
+        <button onclick="switchTab('resumen')" id="nav-resumen" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-matrixLight font-semibold transition tap-scale">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="text-[10px]">Resumen</span>
+        </button>
+        <button onclick="switchTab('myinvestor')" id="nav-myinvestor" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-500 hover:text-emerald-200 font-medium transition tap-scale">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          <span class="text-[10px]">MyInvestor</span>
+        </button>
+        <button onclick="switchTab('prestamo')" id="nav-prestamo" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-500 hover:text-emerald-200 font-medium transition tap-scale">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="text-[10px]">Préstamo</span>
+        </button>
+        <button onclick="switchTab('ajustes')" id="nav-ajustes" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-500 hover:text-emerald-200 font-medium transition tap-scale">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="text-[10px]">Ajustes</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODALES -->
+  <!-- Modal: Editar Cuenta Principal -->
+  <div id="modal-edit-main" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-[#0d1510] rounded-t-3xl border-t border-emerald-500/30 p-5 pb-8 animate-slide-up">
+      <div class="w-10 h-1 bg-emerald-500/40 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-emerald-50">Editar Cuenta Principal</h3>
+        <button onclick="closeModal('modal-edit-main')" class="w-8 h-8 rounded-full bg-[#070b08] text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveMainAccount(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-emerald-300/75 mb-1">Saldo actual (€)</label>
+          <input type="number" step="0.01" id="input-main-balance" required inputmode="decimal" class="matrix-input w-full rounded-xl px-4 py-3 text-xl font-bold">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-matrixDark hover:bg-matrix text-emerald-50 font-bold text-sm">Guardar saldo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Fondo -->
+  <div id="modal-edit-fund" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-[#0d1510] rounded-t-3xl border-t border-emerald-500/30 p-5 pb-8 animate-slide-up">
+      <div class="w-10 h-1 bg-emerald-500/40 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-sm font-bold text-emerald-50" id="edit-fund-name">Fondo</h3>
+          <p class="text-[11px] text-emerald-400/70 font-mono" id="edit-fund-isin">ISIN</p>
+        </div>
+        <button onclick="closeModal('modal-edit-fund')" class="w-8 h-8 rounded-full bg-[#070b08] text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveFundUpdate(event)" class="space-y-3">
+        <input type="hidden" id="edit-fund-id">
+        <div>
+          <label class="block text-xs text-emerald-300/75 mb-1">Valor actual total (€)</label>
+          <input type="number" step="0.01" id="edit-fund-value" required inputmode="decimal" class="matrix-input w-full rounded-xl px-4 py-2.5 text-lg font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-emerald-300/75 mb-1">Participaciones (opc.)</label>
+            <input type="number" step="0.0001" id="edit-fund-shares" inputmode="decimal" class="matrix-input w-full rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-emerald-300/75 mb-1">VL actual € (opc.)</label>
+            <input type="number" step="0.01" id="edit-fund-nav" inputmode="decimal" class="matrix-input w-full rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="calcFundFromShares()" class="flex-1 py-2.5 rounded-xl bg-[#070b08] border border-emerald-500/25 text-emerald-200 font-semibold text-xs">Calcular Part. × VL</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-matrixDark hover:bg-matrix text-emerald-50 font-bold text-sm">Actualizar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Liquidez suelta MyInvestor -->
+  <div id="modal-mi-cash" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-[#0d1510] rounded-t-3xl border-t border-emerald-500/30 p-5 pb-8 animate-slide-up">
+      <div class="w-10 h-1 bg-emerald-500/40 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-emerald-50">Liquidez y aportación mensual</h3>
+        <button onclick="closeModal('modal-mi-cash')" class="w-8 h-8 rounded-full bg-[#070b08] text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveMyInvestorCash(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-emerald-300/75 mb-1">Efectivo suelto en MyInvestor (€)</label>
+          <input type="number" step="0.01" id="input-mi-cash" required inputmode="decimal" class="matrix-input w-full rounded-xl px-4 py-2.5 text-base font-bold">
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300/75 mb-1">Aportación mensual habitual (€)</label>
+          <input type="number" step="1" id="input-mi-monthly" required inputmode="numeric" class="matrix-input w-full rounded-xl px-4 py-2.5 text-base font-bold">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-matrixDark hover:bg-matrix text-emerald-50 font-bold text-sm">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Registrar cuota préstamo -->
+  <div id="modal-loan-payment" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-[#0d1510] rounded-t-3xl border-t border-emerald-500/30 p-5 pb-8 animate-slide-up">
+      <div class="w-10 h-1 bg-emerald-500/40 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-emerald-50">Registrar cuota mensual</h3>
+        <button onclick="closeModal('modal-loan-payment')" class="w-8 h-8 rounded-full bg-[#070b08] text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveLoanPayment(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-emerald-300/75 mb-1">Importe de la cuota (€)</label>
+          <input type="number" step="0.01" id="loan-pay-amount" required inputmode="decimal" placeholder="420" class="matrix-input w-full rounded-xl px-4 py-3 text-xl font-bold text-matrixLight">
+        </div>
+        <div>
+          <label class="block text-xs text-emerald-300/75 mb-1">Nota (ej. Cuota Ene 27)</label>
+          <input type="text" id="loan-pay-note" placeholder="Cuota mensual" class="matrix-input w-full rounded-xl px-4 py-2.5 text-sm">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-matrixDark hover:bg-matrix text-emerald-50 font-bold text-sm">Añadir pago</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Ajustar cantidad pagada préstamo -->
+  <div id="modal-edit-loan-paid" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-[480px] bg-[#0d1510] rounded-t-3xl border-t border-emerald-500/30 p-5 pb-8 animate-slide-up">
+      <div class="w-10 h-1 bg-emerald-500/40 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-emerald-50">Ajustar total pagado</h3>
+        <button onclick="closeModal('modal-edit-loan-paid')" class="w-8 h-8 rounded-full bg-[#070b08] text-slate-400 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="saveLoanPaidDirect(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-emerald-300/75 mb-1">Cantidad ya pagada (€)</label>
+          <input type="number" step="0.01" id="input-loan-paid-direct" required inputmode="decimal" class="matrix-input w-full rounded-xl px-4 py-3 text-xl font-bold text-matrixLight">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-matrixDark hover:bg-matrix text-emerald-50 font-bold text-sm">Guardar ajuste</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-xl bg-[#0d1510] border border-emerald-500/40 text-xs font-semibold text-emerald-100 shadow-2xl hidden items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-matrixLight"></span>
+    <span id="toast-msg">Guardado</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mis_finanzas_matrix_v1';
+
+    function getDefaultDay5Date() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}-05`;
+    }
+
+    function getDefaultState() {
+      return {
+        privacyMode: false,
+        mainAccountBalance: 2450.00,
+        monthlyHistory: [
+          { id: 'm_1', label: 'Oct 26', salary: 1950, extra: 150, cardExpense: 710, invest: 400, loanPay: 420 },
+          { id: 'm_2', label: 'Nov 26', salary: 1950, extra: 0,   cardExpense: 580, invest: 400, loanPay: 420 },
+          { id: 'm_3', label: 'Dic 26', salary: 1950, extra: 300, cardExpense: 840, invest: 400, loanPay: 420 }
+        ],
+        myInvestor: {
+          cashBalance: 4.74,
+          monthlyContribution: 400,
+          funds: [
+            {
+              id: 'us',
+              name: 'Vanguard U.S. 500 Stock Index Fund',
+              isin: 'IE0032620787',
+              target: 50,
+              value: 3474.50,
+              shares: '',
+              nav: '',
+              color: '#34d399'
+            },
+            {
+              id: 'eu',
+              name: 'iShares Europe Equity Index Fund',
+              isin: 'IE00BDRK7L36',
+              target: 30,
+              value: 2084.70,
+              shares: '',
+              nav: '',
+              color: '#fbbf24'
+            },
+            {
+              id: 'em',
+              name: 'iShares Emerging Markets Index Fund',
+              isin: 'IE000QAZP7L2',
+              target: 20,
+              value: 1389.80,
+              shares: '',
+              nav: '',
+              color: '#10b981'
+            }
+          ],
+          gainsHistory: [
+            { id: 'g_1', date: '2026-10-05', us: 62.40, eu: 18.20, em: 11.50, total: 92.10 },
+            { id: 'g_2', date: '2026-11-05', us: 45.10, eu: -9.40, em: 6.80,  total: 42.50 },
+            { id: 'g_3', date: '2026-12-05', us: 78.30, eu: 24.60, em: 15.20, total: 118.10 }
+          ]
+        },
+        loan: {
+          totalAmount: 40000.00,
+          paidAmount: 6420.00,
+          payments: [
+            { id: 'lp_1', date: '2026-12-01', amount: 420.00, note: 'Cuota Dic 26' },
+            { id: 'lp_2', date: '2026-11-01', amount: 420.00, note: 'Cuota Nov 26' }
+          ]
+        }
+      };
+    }
+
+    let state = loadState();
+    let charts = { flow: null, gains: null, loanRing: null };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.myInvestor && parsed.loan) {
+            if (!Array.isArray(parsed.myInvestor.gainsHistory)) {
+              parsed.myInvestor.gainsHistory = [];
+            }
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Error al cargar localStorage:', e);
+      }
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error al guardar localStorage:', e);
+      }
+    }
+
+    function fmtEUR(val) {
+      return Number(val || 0).toLocaleString('es-ES', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' €';
+    }
+
+    function applyPrivacyBlur() {
+      document.querySelectorAll('.sensitive-val, .sensitive-chart').forEach(el => {
+        el.classList.toggle('privacy-blur', Boolean(state.privacyMode));
+      });
+    }
+
+    function renderPrivacyIcon() {
+      const container = document.getElementById('privacy-icon-container');
+      const label = document.getElementById('privacy-label');
+      if (state.privacyMode) {
+        container.innerHTML = `<svg class="w-4 h-4 text-goldRetro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
+        if (label) label.textContent = 'Mostrar';
+      } else {
+        container.innerHTML = `<svg class="w-4 h-4 text-matrixLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+        if (label) label.textContent = 'Ocultar';
+      }
+    }
+
+    function togglePrivacyMode() {
+      state.privacyMode = !state.privacyMode;
+      saveState();
+      renderPrivacyIcon();
+      applyPrivacyBlur();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 2200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    document.querySelectorAll('[id^="modal-"]').forEach(el => {
+      el.addEventListener('click', (e) => { if (e.target === el) closeModal(el.id); });
+    });
+
+    function switchTab(tab) {
+      const tabs = ['resumen', 'myinvestor', 'prestamo', 'ajustes'];
+      tabs.forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById('nav-' + t);
+        navBtn.className = `flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl transition tap-scale ${
+          t === tab ? 'text-matrixLight font-semibold' : 'text-slate-500 hover:text-emerald-200 font-medium'
+        }`;
+      });
+      if (tab === 'resumen') renderResumen();
+      if (tab === 'myinvestor') renderMyInvestor();
+      if (tab === 'prestamo') renderPrestamo();
+      applyPrivacyBlur();
+    }
+
+    function getPortfolioTotal() {
+      return state.myInvestor.funds.reduce((sum, f) => sum + Number(f.value || 0), 0);
+    }
+
+    function calcNetSavings(entry) {
+      const income = Number(entry.salary || 0) + Number(entry.extra || 0);
+      const out = Number(entry.cardExpense || 0) + Number(entry.invest || 0) + Number(entry.loanPay || 0);
+      const savings = income - out;
+      return { income, out, savings, rate: income > 0 ? (savings / income) * 100 : 0 };
+    }
+
+    // ==============================================
+    // TAB 1: RESUMEN
+    // ==============================================
+    function renderResumen() {
+      document.getElementById('resumen-cuenta-principal').textContent = fmtEUR(state.mainAccountBalance);
+      document.getElementById('resumen-myinvestor-total').textContent = fmtEUR(getPortfolioTotal());
+      document.getElementById('resumen-liquidez-tag').textContent = fmtEUR(state.myInvestor.cashBalance);
+
+      const last = state.monthlyHistory[state.monthlyHistory.length - 1];
+      if (last) {
+        const c = calcNetSavings(last);
+        document.getElementById('resumen-ultimo-ahorro').textContent = fmtEUR(c.savings);
+        document.getElementById('resumen-tasa-ahorro').textContent = `Tasa: ${c.rate.toFixed(1)}% (${last.label})`;
+      } else {
+        document.getElementById('resumen-ultimo-ahorro').textContent = fmtEUR(0);
+        document.getElementById('resumen-tasa-ahorro').textContent = 'Tasa: 0%';
+      }
+
+      document.getElementById('monthly-count-badge').textContent = `${state.monthlyHistory.length} meses`;
+      const listEl = document.getElementById('monthly-history-list');
+      if (state.monthlyHistory.length === 0) {
+        listEl.innerHTML = `<div class="matrix-card rounded-xl p-5 text-center text-xs text-slate-400">Sin meses guardados todavía.</div>`;
+      } else {
+        listEl.innerHTML = [...state.monthlyHistory].reverse().map(e => {
+          const c = calcNetSavings(e);
+          return `
+            <div class="matrix-card rounded-xl p-3.5 flex items-center justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-emerald-50">${e.label}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-matrixLight font-semibold sensitive-val">${c.rate.toFixed(0)}%</span>
+                </div>
+                <div class="flex flex-wrap gap-x-2.5 text-[11px] text-slate-400">
+                  <span>Tarj: <strong class="text-danger sensitive-val">${fmtEUR(e.cardExpense)}</strong></span>
+                  <span>Inv: <strong class="text-goldRetro sensitive-val">${fmtEUR(e.invest)}</strong></span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right">
+                  <p class="text-[9px] text-emerald-400/70 uppercase">Ahorro</p>
+                  <p class="text-sm font-bold ${c.savings >= 0 ? 'text-matrixLight' : 'text-danger'} sensitive-val">${fmtEUR(c.savings)}</p>
+                </div>
+                <button onclick="deleteMonthlyEntry('${e.id}')" aria-label="Borrar" class="p-1.5 rounded-lg bg-[#070b08] hover:bg-red-500/20 text-slate-400 hover:text-danger transition">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('monthlyFlowChart');
+        if (charts.flow) charts.flow.destroy();
+        const recent = state.monthlyHistory.slice(-6);
+        charts.flow = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: recent.map(r => r.label),
+            datasets: [
+              { label: 'Ahorro', data: recent.map(r => Math.max(0, calcNetSavings(r).savings)), backgroundColor: '#34d399', borderRadius: 5, maxBarThickness: 18 },
+              { label: 'Tarjeta', data: recent.map(r => r.cardExpense), backgroundColor: '#f87171', borderRadius: 5, maxBarThickness: 18 },
+              { label: 'Inversión', data: recent.map(r => r.invest), backgroundColor: '#fbbf24', borderRadius: 5, maxBarThickness: 18 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#070b08',
+                borderColor: 'rgba(16,185,129,0.4)',
+                borderWidth: 1,
+                callbacks: { label: (c) => ` ${c.dataset.label}: ${fmtEUR(c.raw)}` }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+              y: { grid: { color: 'rgba(16,185,129,0.08)' }, ticks: { color: '#64748b', font: { size: 10 }, callback: (v) => v + '€' } }
+            }
+          }
+        });
+      }
+      applyPrivacyBlur();
+    }
+
+    function saveMonthlyEntry(e) {
+      e.preventDefault();
+      const label = document.getElementById('entry-month').value.trim();
+      const salary = parseFloat(document.getElementById('entry-salary').value) || 0;
+      const extra = parseFloat(document.getElementById('entry-extra').value) || 0;
+      const cardExpense = parseFloat(document.getElementById('entry-card').value) || 0;
+      const invest = parseFloat(document.getElementById('entry-invest').value) || 0;
+      const loanPay = parseFloat(document.getElementById('entry-loan').value) || 0;
+      const entry = { id: 'm_' + Date.now(), label, salary, extra, cardExpense, invest, loanPay };
+      state.monthlyHistory.push(entry);
+      const c = calcNetSavings(entry);
+      state.mainAccountBalance = Number((state.mainAccountBalance + c.savings).toFixed(2));
+      saveState();
+      e.target.reset();
+      document.getElementById('entry-extra').value = 0;
+      document.getElementById('entry-invest').value = 400;
+      document.getElementById('entry-loan').value = 420;
+      renderResumen();
+      showToast('Mes guardado');
+    }
+
+    function deleteMonthlyEntry(id) {
+      state.monthlyHistory = state.monthlyHistory.filter(x => x.id !== id);
+      saveState();
+      renderResumen();
+      showToast('Registro eliminado');
+    }
+
+    function openEditMainAccountModal() {
+      document.getElementById('input-main-balance').value = state.mainAccountBalance;
+      openModal('modal-edit-main');
+    }
+
+    function saveMainAccount(e) {
+      e.preventDefault();
+      state.mainAccountBalance = parseFloat(document.getElementById('input-main-balance').value) || 0;
+      saveState();
+      closeModal('modal-edit-main');
+      renderResumen();
+      showToast('Saldo actualizado');
+    }
+
+    // ==============================================
+    // TAB 2: MYINVESTOR + GANANCIAS DÍA 5
+    // ==============================================
+    function getTaeLabel(monthly) {
+      if (monthly >= 900) return '2,75% TAE activo';
+      if (monthly >= 600) return '2,00% TAE activo';
+      if (monthly >= 300) return '1,50% TAE activo';
+      return 'Sin tramo (<300€)';
+    }
+
+    function renderMyInvestor() {
+      const mi = state.myInvestor;
+      const total = getPortfolioTotal();
+      document.getElementById('mi-total-value').textContent = fmtEUR(total);
+      document.getElementById('mi-cash-balance').textContent = fmtEUR(mi.cashBalance);
+      document.getElementById('mi-monthly-contrib').textContent = fmtEUR(mi.monthlyContribution);
+      document.getElementById('mi-tae-badge').textContent = getTaeLabel(mi.monthlyContribution);
+
+      const container = document.getElementById('funds-list-container');
+      container.innerHTML = mi.funds.map(f => {
+        const pct = total > 0 ? (f.value / total) * 100 : 0;
+        return `
+          <div onclick="openEditFundModal('${f.id}')" class="matrix-card rounded-xl p-3.5 cursor-pointer hover:border-emerald-400/40 transition tap-scale">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-emerald-50 truncate flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${f.color}"></span>
+                  ${f.name}
+                </p>
+                <p class="text-[10px] text-emerald-400/70 mt-0.5 font-mono">${f.isin}</p>
+              </div>
+              <span class="text-sm font-extrabold text-white shrink-0 sensitive-val">${fmtEUR(f.value)}</span>
+            </div>
+            <div class="mt-2.5 w-full h-1.5 bg-[#070b08] rounded-full overflow-hidden">
+              <div class="h-full rounded-full" style="width:${Math.min(100, pct)}%; background:${f.color}"></div>
+            </div>
+            <div class="mt-1 flex items-center justify-between text-[10px] text-slate-400">
+              <span>Actual: <strong class="text-emerald-100 sensitive-val">${pct.toFixed(1)}%</strong></span>
+              <span>Objetivo: ${f.target}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Fecha por defecto día 5
+      const dateInput = document.getElementById('gain-date');
+      if (dateInput && !dateInput.value) dateInput.value = getDefaultDay5Date();
+      updateLiveGainsTotal();
+
+      // Historial de ganancias del día 5
+      const gainsList = document.getElementById('gains-history-list');
+      const history = mi.gainsHistory || [];
+      if (history.length === 0) {
+        gainsList.innerHTML = `<p class="text-center text-xs text-slate-400 py-2">Sin registros de ganancias aún.</p>`;
+      } else {
+        gainsList.innerHTML = [...history].reverse().map(g => `
+          <div class="bg-[#070b08] border border-emerald-500/15 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-semibold text-emerald-50">${g.date}</p>
+              <p class="text-[10px] text-slate-400 sensitive-val">US: ${g.us.toFixed(2)} · EU: ${g.eu.toFixed(2)} · EM: ${g.em.toFixed(2)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold ${g.total >= 0 ? 'text-matrixLight' : 'text-danger'} sensitive-val">${g.total >= 0 ? '+' : ''}${fmtEUR(g.total)}</span>
+              <button onclick="deleteGainEntry('${g.id}')" aria-label="Borrar" class="p-1 rounded bg-[#0d1510] text-slate-400 hover:text-danger">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('gainsEvolutionChart');
+        if (charts.gains) charts.gains.destroy();
+        const sorted = [...history].sort((a, b) => a.date.localeCompare(b.date));
+        charts.gains = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: sorted.map(g => g.date.slice(0, 7)),
+            datasets: [{
+              label: 'Ganancia total (€)',
+              data: sorted.map(g => g.total),
+              borderColor: '#34d399',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#070b08',
+              pointBorderColor: '#34d399',
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#070b08',
+                borderColor: 'rgba(16,185,129,0.4)',
+                borderWidth: 1,
+                callbacks: { label: (c) => ` ${fmtEUR(c.raw)}` }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+              y: { grid: { color: 'rgba(16,185,129,0.08)' }, ticks: { color: '#64748b', font: { size: 10 }, callback: (v) => v + '€' } }
+            }
+          }
+        });
+      }
+      applyPrivacyBlur();
+    }
+
+    function updateLiveGainsTotal() {
+      const us = parseFloat(document.getElementById('gain-us').value) || 0;
+      const eu = parseFloat(document.getElementById('gain-eu').value) || 0;
+      const em = parseFloat(document.getElementById('gain-em').value) || 0;
+      const total = us + eu + em;
+      const el = document.getElementById('gain-live-total');
+      el.textContent = (total >= 0 ? '+' : '') + fmtEUR(total);
+      el.className = `text-sm font-extrabold sensitive-val ${total >= 0 ? 'text-matrixLight' : 'text-danger'}`;
+    }
+
+    function saveGainsEntry(e) {
+      e.preventDefault();
+      const date = document.getElementById('gain-date').value || getDefaultDay5Date();
+      const us = parseFloat(document.getElementById('gain-us').value) || 0;
+      const eu = parseFloat(document.getElementById('gain-eu').value) || 0;
+      const em = parseFloat(document.getElementById('gain-em').value) || 0;
+      const total = Number((us + eu + em).toFixed(2));
+      state.myInvestor.gainsHistory.push({ id: 'g_' + Date.now(), date, us, eu, em, total });
+      saveState();
+      document.getElementById('gain-us').value = 0;
+      document.getElementById('gain-eu').value = 0;
+      document.getElementById('gain-em').value = 0;
+      renderMyInvestor();
+      showToast('Ganancias del día 5 guardadas');
+    }
+
+    function deleteGainEntry(id) {
+      state.myInvestor.gainsHistory = state.myInvestor.gainsHistory.filter(x => x.id !== id);
+      saveState();
+      renderMyInvestor();
+      showToast('Registro eliminado');
+    }
+
+    function openEditFundModal(id) {
+      const f = state.myInvestor.funds.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('edit-fund-id').value = f.id;
+      document.getElementById('edit-fund-name').textContent = f.name;
+      document.getElementById('edit-fund-isin').textContent = f.isin;
+      document.getElementById('edit-fund-value').value = f.value;
+      document.getElementById('edit-fund-shares').value = f.shares || '';
+      document.getElementById('edit-fund-nav').value = f.nav || '';
+      openModal('modal-edit-fund');
+    }
+
+    function calcFundFromShares() {
+      const shares = parseFloat(document.getElementById('edit-fund-shares').value);
+      const nav = parseFloat(document.getElementById('edit-fund-nav').value);
+      if (!isNaN(shares) && !isNaN(nav) && shares > 0 && nav > 0) {
+        document.getElementById('edit-fund-value').value = (shares * nav).toFixed(2);
+        showToast('Valor calculado');
+      } else {
+        showToast('Rellena participaciones y VL');
+      }
+    }
+
+    function saveFundUpdate(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-fund-id').value;
+      const f = state.myInvestor.funds.find(x => x.id === id);
+      if (!f) return;
+      f.value = parseFloat(document.getElementById('edit-fund-value').value) || 0;
+      f.shares = document.getElementById('edit-fund-shares').value;
+      f.nav = document.getElementById('edit-fund-nav').value;
+      saveState();
+      closeModal('modal-edit-fund');
+      renderMyInvestor();
+      showToast('Fondo actualizado');
+    }
+
+    function openEditMyInvestorCashModal() {
+      document.getElementById('input-mi-cash').value = state.myInvestor.cashBalance;
+      document.getElementById('input-mi-monthly').value = state.myInvestor.monthlyContribution;
+      openModal('modal-mi-cash');
+    }
+
+    function saveMyInvestorCash(e) {
+      e.preventDefault();
+      state.myInvestor.cashBalance = parseFloat(document.getElementById('input-mi-cash').value) || 0;
+      state.myInvestor.monthlyContribution = parseFloat(document.getElementById('input-mi-monthly').value) || 0;
+      saveState();
+      closeModal('modal-mi-cash');
+      renderMyInvestor();
+      showToast('Actualizado');
+    }
+
+    // ==============================================
+    // TAB 3: PRÉSTAMO (Casa 40.000 €)
+    // ==============================================
+    function renderPrestamo() {
+      const l = state.loan;
+      const remaining = Math.max(0, l.totalAmount - l.paidAmount);
+      const pct = l.totalAmount > 0 ? Math.min(100, (l.paidAmount / l.totalAmount) * 100) : 0;
+
+      document.getElementById('loan-total-label').textContent = fmtEUR(l.totalAmount);
+      document.getElementById('loan-paid-label').textContent = fmtEUR(l.paidAmount);
+      document.getElementById('loan-remaining-label').textContent = fmtEUR(remaining);
+      document.getElementById('loan-percent-label').textContent = `${pct.toFixed(1)}% amortizado`;
+      document.getElementById('loan-ring-percent').textContent = `${pct.toFixed(0)}%`;
+      document.getElementById('loan-progress-bar').style.width = `${pct}%`;
+      document.getElementById('loan-payments-count').textContent = `${l.payments.length} pagos`;
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('loanRingChart');
+        if (charts.loanRing) charts.loanRing.destroy();
+        charts.loanRing = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Pagado', 'Pendiente'],
+            datasets: [{
+              data: [l.paidAmount, remaining],
+              backgroundColor: ['#34d399', '#1e293b'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: { legend: { display: false }, tooltip: { enabled: false } }
+          }
+        });
+      }
+
+      const listEl = document.getElementById('loan-history-list');
+      if (l.payments.length === 0) {
+        listEl.innerHTML = `<div class="matrix-card rounded-xl p-5 text-center text-xs text-slate-400">Sin cuotas registradas aún.</div>`;
+      } else {
+        listEl.innerHTML = l.payments.map(p => `
+          <div class="matrix-card rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-emerald-50">${p.note || 'Cuota préstamo'}</p>
+              <p class="text-[11px] text-slate-400">${p.date}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-matrixLight sensitive-val">${fmtEUR(p.amount)}</span>
+              <button onclick="deleteLoanPayment('${p.id}')" aria-label="Borrar" class="p-1.5 rounded-lg bg-[#070b08] text-slate-400 hover:text-danger">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+      applyPrivacyBlur();
+    }
+
+    function openLoanPaymentModal() {
+      document.getElementById('loan-pay-amount').value = 420;
+      document.getElementById('loan-pay-note').value = '';
+      openModal('modal-loan-payment');
+    }
+
+    function saveLoanPayment(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('loan-pay-amount').value) || 0;
+      const note = document.getElementById('loan-pay-note').value.trim() || 'Cuota mensual';
+      if (amount <= 0) return;
+      const today = new Date().toISOString().split('T')[0];
+      state.loan.paidAmount = Number((state.loan.paidAmount + amount).toFixed(2));
+      state.loan.payments.unshift({ id: 'lp_' + Date.now(), date: today, amount, note });
+      saveState();
+      closeModal('modal-loan-payment');
+      renderPrestamo();
+      showToast('Cuota registrada');
+    }
+
+    function deleteLoanPayment(id) {
+      const target = state.loan.payments.find(p => p.id === id);
+      if (target) {
+        state.loan.paidAmount = Math.max(0, Number((state.loan.paidAmount - target.amount).toFixed(2)));
+        state.loan.payments = state.loan.payments.filter(p => p.id !== id);
+        saveState();
+        renderPrestamo();
+        showToast('Cuota eliminada');
+      }
+    }
+
+    function openEditLoanPaidModal() {
+      document.getElementById('input-loan-paid-direct').value = state.loan.paidAmount;
+      openModal('modal-edit-loan-paid');
+    }
+
+    function saveLoanPaidDirect(e) {
+      e.preventDefault();
+      state.loan.paidAmount = parseFloat(document.getElementById('input-loan-paid-direct').value) || 0;
+      saveState();
+      closeModal('modal-edit-loan-paid');
+      renderPrestamo();
+      showToast('Pagado actualizado');
+    }
+
+    // ==============================================
+    // TAB 4: AJUSTES & BACKUP
+    // ==============================================
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportDataJSON() {
+      const d = new Date().toISOString().split('T')[0];
+      downloadFile(JSON.stringify(state, null, 2), `mis_finanzas_backup_${d}.json`, 'application/json');
+      showToast('JSON exportado');
+    }
+
+    function exportHistoryCSV() {
+      let csv = 'Tipo,Fecha/Mes,Concepto1,Concepto2,Concepto3,Total\n';
+      state.monthlyHistory.forEach(m => {
+        const net = calcNetSavings(m).savings;
+        csv += `Resumen,${m.label},Salario:${m.salary},Tarjeta:${m.cardExpense},Inversion:${m.invest},${net.toFixed(2)}\n`;
+      });
+      (state.myInvestor.gainsHistory || []).forEach(g => {
+        csv += `GananciaDia5,${g.date},US:${g.us},EU:${g.eu},EM:${g.em},${g.total.toFixed(2)}\n`;
+      });
+      const d = new Date().toISOString().split('T')[0];
+      downloadFile(csv, `mis_finanzas_historial_${d}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV exportado');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.myInvestor && parsed.loan) {
+            if (!Array.isArray(parsed.myInvestor.gainsHistory)) parsed.myInvestor.gainsHistory = [];
+            state = parsed;
+            saveState();
+            renderPrivacyIcon();
+            renderAll();
+            showToast('Copia restaurada');
+          } else {
+            showToast('Archivo inválido');
+          }
+        } catch (err) {
+          showToast('Error al leer JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      state = getDefaultState();
+      saveState();
+      renderPrivacyIcon();
+      renderAll();
+      showToast('Datos restablecidos');
+    }
+
+    function renderAll() {
+      renderResumen();
+      renderMyInvestor();
+      renderPrestamo();
+      applyPrivacyBlur();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPrivacyIcon();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
